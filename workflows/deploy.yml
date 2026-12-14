@@ -21,3 +21,4 @@ jobs:
           CID=$(echo "$RESPONSE" | jq -r '.IpfsHash')
           echo "Published CID: $CID"
           echo "Gateway URL: https://apac.orbitor.dev/ipfs/$CID"
+
