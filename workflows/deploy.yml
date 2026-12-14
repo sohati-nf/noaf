@@ -1,38 +1,23 @@
-name: Deploy to IPFS
-
-permissions:
-  contents: read
-  pull-requests: write
-  statuses: write
+name: Deploy HTML to IPFS
 
 on:
   push:
     branches:
       - main
-  pull_request:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 'lts/*'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build project
-        run: npm run build
-
-      - name: Deploy to IPFS
-        uses: ipshipyard/ipfs-deploy-action@v3
-        id: deploy
-        with:
-          path-to-deploy: dist # Change this to your build output directory
-          github-token: ${{ github.token }}
+      - name: Upload index.html to Pinata IPFS
+        run: |
+          RESPONSE=$(curl -s -X POST "https://api.pinata.cloud/pinning/pinFileToIPFS" \
+            -H "Authorization: Bearer ${{ secrets.seh }}" \
+            -F "file=@index.html")
+          echo "Pinata Response: $RESPONSE"
+          CID=$(echo "$RESPONSE" | jq -r '.IpfsHash')
+          echo "Published CID: $CID"
+          echo "Gateway URL: https://apac.orbitor.dev/ipfs/$CID"
